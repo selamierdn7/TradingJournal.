@@ -5,58 +5,165 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Trading Journal</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f2f5;
-            color: #333;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-
-        .container {
-            background-color: white;
-            padding: 2rem;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            text-align: center;
-            max-width: 600px;
-            width: 100%;
-        }
-
-        h1 {
-            color: #2c3e50;
-            margin-bottom: 1rem;
-        }
-
-        p {
-            color: #666;
-            line-height: 1.6;
-        }
-
-        .status {
-            margin-top: 20px;
-            padding: 10px;
-            background-color: #e8f5e9;
-            color: #2e7d32;
-            border-radius: 5px;
-            font-weight: bold;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
-    <div class="container">
-        <h1>Trading Journal</h1>
-        <p>Hoş geldiniz! Trading işlemlerinizi takip edebileceğiniz uygulamanızın temeli atıldı.</p>
-        <div class="status">
-            Durum: Git kurulumu bekleniyor...
-        </div>
+    <div class="app-container">
+        <header>
+            <div class="logo">Trading Journal</div>
+            <nav>
+                <button class="nav-btn active" data-target="dashboard">Dashboard</button>
+                <button class="nav-btn" data-target="add-trade">İşlem Ekle</button>
+                <button class="nav-btn" data-target="history">Geçmiş</button>
+                <button class="nav-btn" data-target="accounts">Hesaplar</button>
+            </nav>
+            <div class="account-selector">
+                <select id="accountSelect">
+                    <!-- Accounts will be populated here -->
+                </select>
+            </div>
+        </header>
+
+        <main>
+            <div class="filters" id="globalFilters">
+                <select id="monthFilter">
+                    <option value="all">Tüm Aylar</option>
+                    <!-- Months populated by JS -->
+                </select>
+                <select id="yearFilter">
+                    <option value="all">Tüm Yıllar</option>
+                    <!-- Years populated by JS -->
+                </select>
+            </div>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="active-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Toplam İşlem</h3>
+                        <p id="totalTrades">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Kazanma Oranı (Win Rate)</h3>
+                        <p id="winRate">0%</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Net PnL</h3>
+                        <p id="netPnL">$0.00</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Ortalama RR</h3>
+                        <p id="avgRR">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Profit Factor</h3>
+                        <p id="profitFactor">0</p>
+                    </div>
+                </div>
+
+                <div class="pair-stats-container">
+                    <h2>Parite Performansı</h2>
+                    <table id="pairStatsTable">
+                        <thead>
+                            <tr>
+                                <th>Parite</th>
+                                <th>İşlem Sayısı</th>
+                                <th>Win Rate</th>
+                                <th>PnL</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Pair stats populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Add Trade Section -->
+            <section id="add-trade">
+                <h2>Yeni İşlem Ekle</h2>
+                <form id="tradeForm">
+                    <input type="hidden" id="tradeId">
+                    <div class="form-group">
+                        <label for="startDate">Başlangıç Tarihi</label>
+                        <input type="date" id="startDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="finishDate">Bitiş Tarihi</label>
+                        <input type="date" id="finishDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pair">Parite (Örn: BTCUSDT)</label>
+                        <input type="text" id="pair" required placeholder="BTCUSDT">
+                    </div>
+                    <div class="form-group">
+                        <label for="direction">Yön</label>
+                        <select id="direction" required>
+                            <option value="Long">Long</option>
+                            <option value="Short">Short</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="pnl">PnL (Kar/Zarar)</label>
+                        <input type="number" id="pnl" step="0.01" required placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="risk">Risk (RR)</label>
+                        <input type="number" id="risk" step="0.01" required placeholder="50.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="reward">Reward (RR)</label>
+                        <input type="number" id="reward" step="0.01" required placeholder="100.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">Notlar</label>
+                        <textarea id="notes" rows="4" placeholder="İşlem notları..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">Kaydet</button>
+                    <button type="button" class="btn-secondary" id="cancelEdit" style="display:none;">İptal</button>
+                </form>
+            </section>
+
+            <!-- History Section -->
+            <section id="history">
+                <h2>İşlem Geçmişi</h2>
+                <div class="table-responsive">
+                    <table id="tradeHistoryTable">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Parite</th>
+                                <th>Yön</th>
+                                <th>PnL</th>
+                                <th>Risk</th>
+                                <th>Reward</th>
+                                <th>Notlar</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Trades populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Accounts Section -->
+            <section id="accounts">
+                <h2>Hesap Yönetimi</h2>
+                <div class="add-account-form">
+                    <input type="text" id="newAccountName" placeholder="Yeni Hesap Adı">
+                    <button id="addAccountBtn" class="btn-primary">Hesap Ekle</button>
+                </div>
+                <ul id="accountsList">
+                    <!-- Accounts list populated by JS -->
+                </ul>
+            </section>
+        </main>
     </div>
+    <script src="app.js"></script>
 </body>
 
 </html>
